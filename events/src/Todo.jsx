@@ -1,79 +1,58 @@
-// import React, { useState } from 'react'
-
-import { useEffect, useState } from "react"
-
-const Todo = () => {
-  const [list , setList] = useState([]);
-  const [task , setTask] = useState('')
-
-  const HandleSubmit = (e)=>{
-   e.preventDefault()
+import { useState} from "react";
+import "./todo.css";
+export default function Todo(){
+  const[task,setTask]=useState("");
+   const[tasks,setTasks]=useState([]);
 
 
-    setList([...list , task])
-    setTask("")
-    sessionStorage.ke
+ function handleSubmit(e) {
+    e.preventDefault();
+
+    const taskValue = task.trim();
+
+    if (taskValue === "") {
+      alert("Cannot add empty task");
+      return;
+    }
+
+    setTasks((prevTasks) => [...prevTasks, taskValue]);
+    setTask("");
   }
 
-  useEffect(() => {
-    const savedList = sessionStorage.getItem("todoList");
-    if (savedList) {
-      setList(JSON.parse(savedList));
-    }
-  }, []);
+  function handleDelete(index) {
+    setTasks((prevTasks) =>
+      prevTasks.filter((_, i) => i !== index)
+    );
+  }
 
 
- useEffect(() => {
-    sessionStorage.setItem("todoList", JSON.stringify(list));
-  }, [list]);
+    return(
+        <>
+      <h1>To Do List</h1>
 
-
-
-
-
-
-
-  return (
-    <div className='flex  flex-col justify-center items-center h-screen'>
-      <form 
-      onSubmit={(e)=>HandleSubmit(e)}
-
-      action=""
-      className="w-[1300px] flex justify-center items-center mb-30"
-      >
-
-      <div>
-        <input type="text"
-          placeholder="Enter You Task"
-          className="border border-blue-700 p-5 min-w-2xl rounded-4xl transition-all duration-300 hover:shadow-[0_0_15px_#3b82f6,0_0_30px_#facc15]"
-          value = {task}
-          onChange={(e)=>setTask(e.target.value)}
-
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          placeholder="Enter Task"
+          value={task}
+          onChange={(e) => setTask(e.target.value)}
         />
-        <button
-          className="bg-amber-300 p-5 rounded-3xl ml-5 transition-all duration-300 hover:shadow-[0_0_25px_#facc15]"
-        >Submit</button>
-
-    </div>
+        <button type="submit">Add Task</button>
       </form>
 
-      {
-
-        list.map((item)=>{
-          return (
-            <div className="border border-pink-500 p-5 rounded-4xl mb-10 transition-all duration-300 hover:shadow-[0_0_25px_#ec4899]"
-           
-            >{item}</div>
-          )
-        })
-
-
-      }
-
-
-
-    </div>
-  )
+      <ul>
+        {tasks.map((item, index) => (
+          <li key={index}>
+            <span>{item}</span>
+            <button
+              className="deleteBtn"
+              onClick={() => handleDelete(index)}
+            >
+              Delete
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+);
 }
-
-export default Todo
